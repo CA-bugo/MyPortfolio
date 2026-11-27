@@ -1,0 +1,62 @@
+FILL IN YOUR PORTFOLIO
+
+Send the completed details in chat, or edit My_Portfolio/content.js directly.
+Only include details you want visitors to see. Leave anything optional blank.
+
+BASIC DETAILS
+Display name:
+Professional title / role:
+City and country (optional):
+One-line introduction / tagline (optional):
+Short biography (80–150 words: what you do, what interests you, what you are working toward):
+Rider number (optional; leave blank to use LL):
+Profile photo filename (optional):
+
+EDUCATION
+Course / degree:
+School / university:
+Graduation year or expected graduation:
+Relevant coursework or focus (optional):
+Combine these in the education field.
+
+SKILLS
+List 4–8 skills you can demonstrate:
+Examples to choose from only if true: motorcycle maintenance, race preparation, teamwork, video editing, graphic design, HTML/CSS, JavaScript, photography, project management.
+
+EXPERIENCE — REPEAT FOR EACH ENTRY
+Organization / team / employer:
+Role (include in title with the organization):
+Dates:
+What you did (2–4 sentences):
+Outcomes or results you can verify (optional):
+Student, volunteer, independent, and club experience are welcome.
+
+PROJECTS — REPEAT FOR EACH ENTRY
+Title:
+Category (e.g. website, motorcycle build, photography, racing, design):
+What problem or goal it addressed:
+Your role and contribution:
+Tools / techniques:
+Result / what you learned:
+Project link (optional):
+Image filename (optional):
+Combine the goal, contribution, tools and result in the project description.
+
+CONTACT AND FILES
+Public email:
+Instagram URL (optional):
+LinkedIn URL (optional):
+Other social / GitHub / video channel label and URL (optional):
+Resume PDF filename or URL (optional):
+
+HOW TO ADD FILES
+Create My_Portfolio/assets/ and place your files there.
+Use paths such as assets/profile.jpg, assets/project-one.jpg, and assets/resume.pdf in content.js.
+Both views use the same profile, skills, projects, experience, email, social links, and resume.
+The location, rider number, tagline, and portrait appear on the simple view.
+
+EXPERIENCE CHOICES
+index.html — the choice screen.
+adventure.html — interactive 3D ride.
+simple.html — lightweight racing-inspired portfolio.
+Visitors can switch views at any time.
