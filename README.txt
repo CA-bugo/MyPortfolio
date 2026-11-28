@@ -30,3 +30,18 @@ TWO PORTFOLIO VIEWS
 Open index.html to choose The Adventure (adventure.html) or The Paddock (simple.html).
 The Paddock is a lightweight, original motorcycle-racing-inspired design. It does not use official MotoGP logos or imply affiliation. It needs no WebGL and includes direct sections for about, projects, skills, experience, contact, and resume.
 Both views use content.js. Complete Portfolio-Information-Template.txt and use those details to replace the placeholders. Optional fields and file paths are documented in content.js.
+
+CIRCUIT EXPERIENCE UPDATE
+The Adventure is now an original MotoGP-inspired circuit with asphalt, red/white curbs, runoff, barriers, grandstands, start gantry, pit lane, team garages and a lap timer. This is an independent portfolio, with no official branding or affiliation.
+
+WASD / arrow keys: accelerate/reverse and steer, or walk/turn on foot.
+F / Get off bike: stop before dismounting. Return within 3 meters to mount.
+C / Customize: stop your motorcycle in the red BIKE SETUP garage. Change fairing color, wheels, number and livery. Settings save in this browser when storage is available.
+Click the ground to move; drag to orbit; scroll to zoom. Touch controls work in riding and walking modes.
+Circuit map / Visit next zone: travel directly to a portfolio zone. This is a travel shortcut rather than simulated driving.
+Portfolio panels open automatically when entering the six mint-colored rings in the paddock. Closing a panel pauses its trigger until you leave the zone. Resume preview/download stays inside the Team Office zone.
+Lap timing: cross the start line in the forward direction to begin a valid lap. Complete a forward circuit on the asphalt; cutting through the paddock or grass invalidates the lap. The next start-line crossing resets the attempt. This is a portfolio exploration experience, not a competitive physics simulator.
+The Paddock view is unchanged.
+
+Verification: node --check app.js; node --check world.js; node tests/circuit.cjs.
+The smoke test uses real Three.js geometry with mocked DOM/renderer. It checks assembly states, finite transforms, mount proximity, walking, pit customization, saved settings, six zone triggers, re-entry, and performance/motion modes. Browser preview could not connect in this environment; actual GPU rendering and visual layout remain unverified.
