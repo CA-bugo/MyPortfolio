@@ -48,9 +48,44 @@ box(0,1.05,0,.72,.5,1.2,'#404957',lean);const tank=ball(0,1.55,-.25,.55,paint,le
 const stripes=[];for(const x of [-.39,.39])stripes.push(box(x,1.27,-.45,.06,.18,1.1,'#fafafa',lean));
 let numberSign=sign('27',0,1.4,-1.48, .58,'#ed263b','#ffffff',lean);numberSign.scale.y=1.8;
 function person(parent){const body=box(0,2,.35,.62,.75,.4,'#ed263b',parent);const head=ball(0,2.65,.2,.36,'#eceff2',parent);box(0,2.65,-.12,.5,.15,.08,'#152436',parent);const limbs=[];for(const side of [-1,1]){const arm=box(side*.4,2,-.1,.18,.6,.2,'#e6e9ed',parent);arm.rotation.x=-.8;const leg=box(side*.33,1.35,.35,.23,.65,.25,'#1b2330',parent);limbs.push(arm,leg);}return {body,head,limbs};}
-person(pilot);const walkingPerson=person(walker);walker.visible=false;
-// Set the walking figure's boots on the ground.
-walker.children.forEach(o=>o.position.y-=.98);
+person(pilot);
+// Walk joints pivot at shoulders, hips, and knees rather than mesh centers.
+const walkBody=new T.Group();walker.add(walkBody);
+box(0,1.3,0,.62,.7,.38,'#ed263b',walkBody);
+box(0,.94,0,.5,.18,.34,'#1b2330',walkBody);
+ball(0,1.98,0,.34,'#eceff2',walkBody);
+box(0,1.98,-.31,.48,.14,.08,'#152436',walkBody);
+const walkJoints=[];
+for(const side of [-1,1]){
+ const arm=new T.Group();arm.position.set(side*.39,1.6,0);walkBody.add(arm);
+ box(0,-.22,0,.18,.44,.2,'#e6e9ed',arm);
+ const elbow=new T.Group();elbow.position.y=-.42;arm.add(elbow);
+ box(0,-.16,-.025,.16,.34,.18,'#ed263b',elbow);elbow.rotation.x=-.2;
+ ball(0,-.36,-.025,.1,'#1b2330',elbow);
+ const hip=new T.Group();hip.position.set(side*.19,.92,0);walkBody.add(hip);
+ box(0,-.19,0,.23,.38,.25,'#1b2330',hip);
+ const knee=new T.Group();knee.position.y=-.38;hip.add(knee);
+ box(0,-.18,0,.21,.36,.23,'#273244',knee);
+ box(0,-.43,-.07,.25,.16,.4,'#111721',knee);
+ walkJoints.push({arm,elbow,hip,knee,side});
+}
+let stridePhase=0,walkBlend=0,walkDistance=0;
+function animateWalk(dt,movingDistance){
+ const active=!mounted&&S.mode==='ride'&&!S.paused&&!S.reduced;
+ if(active)stridePhase+=movingDistance*4.5*(speed<0?-1:1);
+ walkBlend=T.MathUtils.damp(walkBlend,active&&movingDistance>.0001?1:0,12,dt);
+ if(S.reduced||mounted)walkBlend=0;
+ for(const j of walkJoints){const phase=stridePhase+(j.side<0?0:Math.PI),swing=Math.sin(phase)*walkBlend;
+  j.hip.rotation.x=swing*.55;
+  j.knee.rotation.x=Math.max(0,-Math.cos(phase))*.85*walkBlend;
+  j.arm.rotation.x=-swing*.45;
+  j.elbow.rotation.x=-.2-Math.max(0,swing)*.2;
+ }
+ walkBody.position.y=Math.abs(Math.sin(stridePhase))*.045*walkBlend;
+ walkBody.rotation.z=Math.sin(stridePhase)*.025*walkBlend;
+ walkBody.rotation.x=active?-.035*walkBlend:0;
+}
+walker.visible=false;
 let setup={paint:'#ed263b',rims:'#e6b548',number:27,livery:'factory'};try{const saved=JSON.parse(localStorage.getItem('lastlight-bike-v1')||'null');if(saved&&/^#[0-9a-f]{6}$/i.test(saved.paint)&&/^#[0-9a-f]{6}$/i.test(saved.rims)&&Number.isInteger(saved.number)&&saved.number>=1&&saved.number<=99&&['factory','stealth'].includes(saved.livery))setup=saved;}catch{}
 function applySetup(save=true){paint.color.set(setup.livery==='stealth'?'#202631':setup.paint);rimMat.color.set(setup.rims);stripes.forEach(m=>m.material=mat(setup.livery==='stealth'?setup.paint:'#ffffff'));const old=numberSign;numberSign=sign(String(setup.number),0,1.4,-1.48,.58,setup.livery==='stealth'?'#202631':setup.paint,'#ffffff',lean);numberSign.scale.y=1.8;lean.remove(old);old.geometry.dispose();old.material.map.dispose();old.material.dispose();$('#paintcolor').value=setup.paint;$('#rimcolor').value=setup.rims;$('#racenumber').value=setup.number;$('#livery').value=setup.livery;if(save){try{localStorage.setItem('lastlight-bike-v1',JSON.stringify(setup));$('#setupstatus').textContent='Bike setup saved.';}catch{$('#setupstatus').textContent='Setup applied. Browser storage is unavailable.';}}}
 applySetup(false);
@@ -85,16 +120,17 @@ const mc=$('#minimap').getContext('2d');function map(){mc.fillStyle='#131b28';mc
 function nearestTrack(){let best=Infinity,index=0;for(let i=0;i<samples;i++){const d=(pos.x-center[i].x)**2+(pos.z-center[i].z)**2;if(d<best){best=d;index=i;}}return {distance:Math.sqrt(best),progress:index/samples};}
 const fmt=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${(t%60).toFixed(1).padStart(4,'0')}`;
 const look=new T.Vector3(),desired=new T.Vector3();let frame=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;frame++;elapsed+=S.reduced?0:dt;const riding=S.mode==='ride';
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;walkDistance=0;frame++;elapsed+=S.reduced?0:dt;const riding=S.mode==='ride';
 if(riding&&!S.paused){const k=S.keys;let throttle=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0),turn=(k.a||k.arrowleft?1:0)-(k.d||k.arrowright?1:0);if(throttle||turn)target=null;
 if(target){const dx=target.x-pos.x,dz=target.z-pos.z,dist=Math.hypot(dx,dz);if(dist<.65){target=null;speed=0;}else{const heading=Math.atan2(-dx,-dz),a=mounted?yaw:walkYaw,diff=T.MathUtils.euclideanModulo(heading-a+Math.PI,Math.PI*2)-Math.PI;turn=T.MathUtils.clamp(diff*2,-1,1);throttle=Math.abs(diff)<1.1?1:0;}}
 if(mounted){speed=T.MathUtils.clamp(speed+throttle*dt*12,-5,25);if(!throttle)speed*=Math.exp(-dt*1.5);const tr=nearestTrack();if(tr.distance>7)speed=T.MathUtils.clamp(speed,-4,8);yaw+=turn*dt*(.9+Math.min(Math.abs(speed),18)*.075)*(speed<-.1?-1:1);let x=pos.x-Math.sin(yaw)*speed*dt,z=pos.z-Math.cos(yaw)*speed*dt;if(!blocked(x,z)){pos.x=x;pos.z=z;}else{speed=0;target=null;}lean.rotation.z=T.MathUtils.lerp(lean.rotation.z,S.reduced?0:turn*Math.min(Math.abs(speed)*.02,.35),.12);
 // Sequential forward progress prevents shortcut laps; leaving asphalt invalidates the lap.
 if(tr.distance>7)validLap=false;if(oldProgress!==null){let delta=tr.progress-oldProgress;if(delta<-.5)delta+=1;if(delta>.5)delta-=1;if(Math.abs(delta)<.08)progressTravel+=delta;if(oldProgress<.15&&tr.progress>=.15&&delta>0){if(lapGate>5&&validLap&&progressTravel>.9){best=best===null?lapTime:Math.min(best,lapTime);lap++;S.toast('Lap complete: '+fmt(lapTime));}if(lapGate>5){lapTime=0;lapGate=0;progressTravel=0;validLap=true;}}}oldProgress=tr.progress;lapTime+=dt;lapGate+=dt;
-}else{walkYaw+=turn*dt*2.6;speed=throttle*3.5;const x=pos.x-Math.sin(walkYaw)*speed*dt,z=pos.z-Math.cos(walkYaw)*speed*dt;if(!blocked(x,z)){pos.x=x;pos.z=z;}walkingPerson.limbs.forEach((m,i)=>m.rotation.x=throttle&&!S.reduced?Math.sin(elapsed*9+i%2*Math.PI)*.4:0);validLap=false;}
+}else{walkYaw+=turn*dt*2.6;speed=throttle*3.5;const x=pos.x-Math.sin(walkYaw)*speed*dt,z=pos.z-Math.cos(walkYaw)*speed*dt;if(!blocked(x,z)){walkDistance=Math.hypot(x-pos.x,z-pos.z);pos.x=x;pos.z=z;}validLap=false;}
 S.engine(mounted?speed:0);
 const zone=S.stops.find(s=>Math.hypot(pos.x-s[3],pos.z-s[4])<3.1);if(!zone){if(activeZone&&Math.hypot(pos.x-activeZone[3],pos.z-activeZone[4])>4.5)activeZone=null;}else if(activeZone!==zone){activeZone=zone;clearInput();S.openSection(zone[0]);}
 }else{speed=0;S.engine(0);}
+animateWalk(dt,walkDistance);
 const bx=mounted?pos.x:parked.x,bz=mounted?pos.z:parked.z;bikeRoot.position.set(bx,.15,bz);bikeRoot.rotation.y=mounted?yaw:parked.a;walker.position.set(pos.x,.1,pos.z);walker.rotation.y=walkYaw;
 wheels.forEach((w,i)=>{w.rotation.x-=mounted?speed*dt:0;w.visible=S.mode!=='assembly'||S.step>=1||i===1;});tank.position.y=T.MathUtils.lerp(tank.position.y,S.mode==='assembly'&&S.step<2?2.5:1.55,.12);pilot.visible=mounted&&(S.mode!=='assembly'||S.step>=3);
 if(riding){look.set(pos.x,mounted?1.5:1.1,pos.z);const a=(mounted?yaw:walkYaw)+orbit;desired.set(pos.x+Math.sin(a)*distance,look.y+distance*Math.sin(pitch),pos.z+Math.cos(a)*distance);camera.clearViewOffset();$('#speedometer strong').textContent=mounted?Math.round(Math.abs(speed)*8):0;$('#speedometer small').textContent=mounted?'KM/H':'ON FOOT';$('#laptime').textContent=fmt(lapTime);$('#lapcount').textContent='LAP '+lap+' · BEST '+(best===null?'—':fmt(best));$('#location').textContent=pitNear()?'PIT BOX / CUSTOMIZATION':mounted?'FREE PRACTICE / CIRCUIT':'PADDOCK / ON FOOT';map();}
