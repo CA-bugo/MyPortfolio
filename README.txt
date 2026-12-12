@@ -45,3 +45,13 @@ The Paddock view is unchanged.
 
 Verification: node --check app.js; node --check world.js; node tests/circuit.cjs.
 The smoke test uses real Three.js geometry with mocked DOM/renderer. It checks assembly states, finite transforms, mount proximity, walking, pit customization, saved settings, six zone triggers, re-entry, and performance/motion modes. Browser preview could not connect in this environment; actual GPU rendering and visual layout remain unverified.
+
+REACT PORTFOLIO HOMEPAGE
+The new homepage uses React, JavaScript, HTML and CSS with Vite.
+Run npm install, then npm run dev. Open the local address printed by Vite.
+Run npm run build for a deployable dist folder. npm run preview previews it.
+The build includes the original 3D adventure, simple portfolio, resume and images.
+The original view chooser is preserved at ride.html.
+Edit src/main.jsx and src/portfolio.css for the new homepage, and content.js for shared personal information.
+The homepage lists the supplied frontend, backend, database and developer tools.
+No database or backend service is required for this portfolio. Contact opens the visitor's email app.
